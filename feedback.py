@@ -1,18 +1,30 @@
 from database import get_connection
 
 
-def record_feedback(outfit_id, status, skip_reason=None):
+def record_feedback(outfit_id, status, skip_reason=None, source="owner"):
     conn = get_connection()
-    if status == "worn":
-        conn.execute(
-            "UPDATE outfits SET status = 'worn', worn_on = DATE('now', 'localtime') WHERE id = ?",
-            (outfit_id,),
-        )
-    else:
-        conn.execute(
-            "UPDATE outfits SET status = ?, skip_reason = ? WHERE id = ?",
-            (status, skip_reason, outfit_id),
-        )
+    row = conn.execute("SELECT user_id FROM outfits WHERE id = ?", (outfit_id,)).fetchone()
+    user_id = row["user_id"] if row else 1
+
+    conn.execute(
+        """
+        INSERT INTO feedback_events (outfit_id, user_id, status, skip_reason, source)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (outfit_id, user_id, status, skip_reason, source),
+    )
+
+    if source == "owner":
+        if status == "worn":
+            conn.execute(
+                "UPDATE outfits SET status = 'worn', worn_on = DATE('now', 'localtime') WHERE id = ?",
+                (outfit_id,),
+            )
+        else:
+            conn.execute(
+                "UPDATE outfits SET status = ?, skip_reason = ? WHERE id = ?",
+                (status, skip_reason, outfit_id),
+            )
     conn.commit()
     conn.close()
 

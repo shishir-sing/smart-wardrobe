@@ -61,12 +61,56 @@ def create_tables():
         item_id     INTEGER NOT NULL REFERENCES items(id),
         PRIMARY KEY (outfit_id, item_id)
     );
+
+    CREATE TABLE IF NOT EXISTS feedback_events (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        outfit_id   INTEGER NOT NULL REFERENCES outfits(id),
+        user_id     INTEGER NOT NULL REFERENCES users(id),
+        status      TEXT NOT NULL CHECK (status IN ('liked', 'skipped', 'worn')),
+        skip_reason TEXT,
+        source      TEXT NOT NULL DEFAULT 'owner' CHECK (source IN ('owner', 'visitor')),
+        created_at  TEXT DEFAULT CURRENT_TIMESTAMP
+    );
     """)
+    conn.commit()
+    conn.close()
+
+
+def migrate_feedback_events():
+    conn = get_connection()
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS feedback_events (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        outfit_id   INTEGER NOT NULL REFERENCES outfits(id),
+        user_id     INTEGER NOT NULL REFERENCES users(id),
+        status      TEXT NOT NULL CHECK (status IN ('liked', 'skipped', 'worn')),
+        skip_reason TEXT,
+        source      TEXT NOT NULL DEFAULT 'owner' CHECK (source IN ('owner', 'visitor')),
+        created_at  TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+    """)
+
+    cols = [row["name"] for row in conn.execute("PRAGMA table_info(feedback_events)")]
+    if "source" not in cols:
+        conn.execute(
+            "ALTER TABLE feedback_events ADD COLUMN source TEXT NOT NULL DEFAULT 'owner' "
+            "CHECK (source IN ('owner', 'visitor'))"
+        )
+    conn.execute("UPDATE feedback_events SET source = 'owner' WHERE source IS NULL OR source = ''")
+
+    existing_count = conn.execute("SELECT COUNT(*) FROM feedback_events").fetchone()[0]
+    if existing_count == 0:
+        conn.execute("""
+            INSERT INTO feedback_events (outfit_id, user_id, status, skip_reason, source, created_at)
+            SELECT id, user_id, status, skip_reason, 'owner', created_at
+            FROM outfits
+            WHERE status IN ('liked', 'skipped', 'worn')
+        """)
     conn.commit()
     conn.close()
 
 
 if __name__ == "__main__":
     create_tables()
+    migrate_feedback_events()
     print("Database ready: wardrobe.db")
-  

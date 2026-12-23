@@ -121,6 +121,12 @@
       border-color: var(--border);
     }
 
+    .owner-only { display: none !important; }
+    body.is-owner .owner-only { display: inline-flex !important; }
+    body.is-owner .card.owner-only { display: block !important; }
+    .owner-bar { display: flex; align-items: center; gap: 6px; }
+    .owner-bar input { width: 130px; padding: 5px 8px; font-size: 12px; }
+
     .status-group {
       display: flex;
       align-items: center;
@@ -1060,7 +1066,7 @@
       .composer { grid-template-columns: 1fr; }
       .pref-form { grid-template-columns: 1fr 1fr; }
       .modal-grid { grid-template-columns: 1fr; }
-      .status-group { display: none; }
+      .status-pill { display: none; }
     }
 
     @media (max-width: 600px) {
@@ -1090,6 +1096,14 @@
       <div class="status-group">
         <span class="status-pill" id="weatherPill">Weather: checking…</span>
         <span class="status-pill"><span class="dot" id="healthDot"></span><span id="healthLabel">Connecting</span></span>
+        <div class="owner-bar" id="ownerBar">
+          <input id="ownerPasscodeInput" type="password" placeholder="Owner passcode" aria-label="Owner passcode" />
+          <button class="btn btn-sm" type="button" onclick="handleOwnerLogin()">Unlock</button>
+        </div>
+        <div class="owner-bar owner-only" id="ownerActiveBar">
+          <a class="btn btn-sm" href="/export" download="wardrobe.db">Export DB</a>
+          <button class="btn btn-sm" type="button" onclick="handleOwnerLogout()">Lock</button>
+        </div>
       </div>
     </div>
   </header>
@@ -1160,7 +1174,7 @@
           <h1 class="page-title">Wardrobe Inventory</h1>
           <p class="page-sub">Each garment is stored in SQLite with a Gemini text embedding for retrieval and a studio cutout generated via <code style="font-family:var(--font-mono);font-size:12px;">rembg</code>.</p>
         </div>
-        <button class="btn btn-primary" onclick="openAddModal()">+ Add Garment</button>
+        <button class="btn btn-primary owner-only" onclick="openAddModal()">+ Add Garment</button>
       </div>
 
       <div class="filter-bar" id="categoryFilters"></div>
@@ -1189,7 +1203,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card owner-only">
         <label class="field-label">Add Preference Rule</label>
         <form class="pref-form" onsubmit="handleAddPreference(event)">
           <div>
@@ -1223,7 +1237,13 @@
           <h1 class="page-title">Evaluation &amp; Architecture</h1>
           <p class="page-sub">Live product telemetry computed from SQLite feedback events alongside the end-to-end RAG and deterministic guardrail pipeline.</p>
         </div>
-        <button class="btn" onclick="loadMetrics()">Refresh Metrics</button>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="view-toggle" role="group" aria-label="Metrics source">
+            <button id="metrics-src-owner" class="active" onclick="setMetricsSource('owner')">Owner</button>
+            <button id="metrics-src-visitor" onclick="setMetricsSource('visitor')">Visitor</button>
+          </div>
+          <button class="btn" onclick="loadMetrics()">Refresh Metrics</button>
+        </div>
       </div>
 
       <div class="kpi-grid" id="kpiGrid"></div>
@@ -1288,7 +1308,7 @@
   </main>
 
   <footer class="site-footer">
-    <span>Smart Wardrobe Assistant &middot; FastAPI + SQLite + Gemini RAG + Pillow</span>
+    <span>This is my own wardrobe, used for dogfooding. Visitor actions don't affect my metrics. Don't enter personal information; inputs are sent to Google's Gemini API.</span>
     <span><a href="/docs" target="_blank" rel="noopener">OpenAPI Docs (/docs)</a></span>
   </footer>
 
@@ -1394,6 +1414,8 @@
       lastMeta: null,
       feedbackState: {},
       loaderTimer: null,
+      isOwner: false,
+      metricsSource: "owner",
     };
 
     const CATEGORIES = ["all", "top", "bottom", "outerwear", "ethnic", "dress", "footwear", "accessory"];
@@ -1434,6 +1456,50 @@
       if (tabName === "wardrobe") loadItems();
       if (tabName === "preferences") loadPreferences();
       if (tabName === "metrics") loadMetrics();
+    }
+
+    /* OWNER MODE */
+    function applyOwnerUI(isOwner) {
+      state.isOwner = Boolean(isOwner);
+      document.body.classList.toggle("is-owner", state.isOwner);
+      document.getElementById("ownerBar").style.display = state.isOwner ? "none" : "flex";
+    }
+
+    async function initOwnerStatus() {
+      try {
+        const data = await apiFetch("/owner/status");
+        applyOwnerUI(data.is_owner);
+      } catch {
+        applyOwnerUI(false);
+      }
+    }
+
+    async function handleOwnerLogin() {
+      const input = document.getElementById("ownerPasscodeInput");
+      const passcode = input.value;
+      if (!passcode) return;
+      try {
+        const data = await apiFetch("/owner/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ passcode }),
+        });
+        input.value = "";
+        applyOwnerUI(data.is_owner);
+        showToast("Owner mode unlocked");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function handleOwnerLogout() {
+      try {
+        await apiFetch("/owner/logout", { method: "POST" });
+        applyOwnerUI(false);
+        showToast("Owner mode locked");
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     /* HEALTH & WEATHER */
@@ -1694,7 +1760,7 @@
                    <div class="garment-placeholder-cat">${esc(item.category)}</div>
                    <div class="garment-placeholder-name">${esc(item.name)}</div>
                  </div>`}
-            <button class="garment-del" title="Delete garment" aria-label="Delete ${esc(item.name)}" onclick="handleDeleteItem(${item.id})">&times;</button>
+            <button class="garment-del owner-only" title="Delete garment" aria-label="Delete ${esc(item.name)}" onclick="handleDeleteItem(${item.id})">&times;</button>
           </div>
           <div class="garment-info">
             <div class="garment-top-row">
@@ -1854,9 +1920,16 @@
       return v === null || v === undefined ? "—" : `${Math.round(v * 100)}%`;
     }
 
+    function setMetricsSource(src) {
+      state.metricsSource = src;
+      document.getElementById("metrics-src-owner").classList.toggle("active", src === "owner");
+      document.getElementById("metrics-src-visitor").classList.toggle("active", src === "visitor");
+      loadMetrics();
+    }
+
     async function loadMetrics() {
       try {
-        const m = await apiFetch("/metrics");
+        const m = await apiFetch(`/metrics?source=${encodeURIComponent(state.metricsSource)}`);
         const kpis = [
           { label: "Outfits Suggested", val: m.outfits_suggested ?? 0, sub: "Total validated runs" },
           { label: "Acceptance Rate", val: fmtPct(m.acceptance_rate), sub: "Liked or worn / suggested" },
@@ -1923,6 +1996,7 @@
 
     /* INIT */
     initHeader();
+    initOwnerStatus();
     loadItems();
   </script>
 </body>

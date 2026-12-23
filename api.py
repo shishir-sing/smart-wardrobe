@@ -1,17 +1,24 @@
+import hashlib
+import hmac
+import os
 import re
 import shutil
 import sqlite3
+import threading
+import time
 import uuid
+from collections import defaultdict, deque
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from database import get_connection
+from database import DB_PATH, get_connection, migrate_feedback_events
 from wardrobe import (
     add_user,
     add_item,
@@ -22,6 +29,7 @@ from wardrobe import (
     update_photo_path,
 )
 from photo_tagger import INBOX, ORIGINALS, CLEAN, PREVIEW, prepare_image, make_clean_image, tag_photo
+from strip_exif import strip_exif_image
 from outfit_engine import suggest_outfits
 from outfit_card import make_outfit_card
 from feedback import record_feedback
@@ -34,6 +42,17 @@ STATIC_DIR = Path("static")
 for folder in (INBOX, ORIGINALS, CLEAN, PREVIEW, CARDS, STATIC_DIR):
     folder.mkdir(parents=True, exist_ok=True)
 
+migrate_feedback_events()
+
+OWNER_COOKIE_NAME = "sw_owner"
+OWNER_COOKIE_TTL = int(os.getenv("OWNER_COOKIE_TTL_SECONDS", "3600"))
+SUGGEST_LIMIT_PER_IP_HOURLY = int(os.getenv("SUGGEST_RATE_LIMIT_PER_IP_HOURLY", "10"))
+SUGGEST_DAILY_GLOBAL_CAP = int(os.getenv("SUGGEST_DAILY_GLOBAL_CAP", "100"))
+
+_rate_lock = threading.Lock()
+_ip_hits: dict[str, deque[float]] = defaultdict(deque)
+_daily_state = {"day": "", "count": 0}
+
 app = FastAPI(title="Smart Wardrobe API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.mount("/photos", StaticFiles(directory="photos"), name="photos")
@@ -41,6 +60,84 @@ app.mount("/photos", StaticFiles(directory="photos"), name="photos")
 Category = Literal["top", "bottom", "dress", "outerwear", "footwear", "accessory", "ethnic"]
 Formality = Literal["casual", "smart-casual", "formal", "festive"]
 Season = Literal["summer", "winter", "monsoon", "all"]
+
+
+def _owner_passcode() -> str:
+    return os.getenv("OWNER_PASSCODE", "")
+
+
+def _signing_key() -> bytes:
+    secret = os.getenv("OWNER_COOKIE_SECRET") or _owner_passcode()
+    return hashlib.sha256(f"sw-owner-v1:{secret}".encode("utf-8")).digest()
+
+
+def _make_owner_token(ttl: int = OWNER_COOKIE_TTL) -> str:
+    exp = int(time.time()) + ttl
+    sig = hmac.new(_signing_key(), str(exp).encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"{exp}.{sig}"
+
+
+def is_owner_request(request: Request) -> bool:
+    passcode = _owner_passcode()
+    if not passcode:
+        return False
+    token = request.cookies.get(OWNER_COOKIE_NAME, "")
+    if "." not in token:
+        return False
+    exp_str, sig = token.split(".", 1)
+    if not exp_str.isdigit() or int(exp_str) <= int(time.time()):
+        return False
+    expected = hmac.new(_signing_key(), exp_str.encode("utf-8"), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(sig, expected)
+
+
+def require_owner(request: Request):
+    if not is_owner_request(request):
+        raise HTTPException(403, "Owner passcode required for this action")
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def check_suggest_rate_limit(request: Request):
+    now = time.time()
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    ip = _client_ip(request)
+    per_ip_limit = int(os.getenv("SUGGEST_RATE_LIMIT_PER_IP_HOURLY", str(SUGGEST_LIMIT_PER_IP_HOURLY)))
+    daily_cap = int(os.getenv("SUGGEST_DAILY_GLOBAL_CAP", str(SUGGEST_DAILY_GLOBAL_CAP)))
+
+    with _rate_lock:
+        if _daily_state["day"] != today:
+            _daily_state["day"] = today
+            _daily_state["count"] = 0
+
+        if _daily_state["count"] >= daily_cap:
+            raise HTTPException(
+                429,
+                "The daily demo limit for outfit suggestions has been reached. Please check back tomorrow!",
+            )
+
+        hits = _ip_hits[ip]
+        cutoff = now - 3600
+        while hits and hits[0] < cutoff:
+            hits.popleft()
+
+        if len(hits) >= per_ip_limit:
+            raise HTTPException(
+                429,
+                f"You've reached the hourly limit ({per_ip_limit} suggestions/hour) for this demo. Please try again later.",
+            )
+
+        hits.append(now)
+        _daily_state["count"] += 1
+
+
+class OwnerLogin(BaseModel):
+    passcode: str
 
 
 class NewUser(BaseModel):
@@ -109,6 +206,47 @@ def current_weather():
     return {"weather": w, "available": w != "weather unknown"}
 
 
+@app.get("/owner/status")
+def owner_status(request: Request):
+    return {"is_owner": is_owner_request(request)}
+
+
+@app.post("/owner/login")
+def owner_login(body: OwnerLogin, request: Request, response: Response):
+    expected = _owner_passcode()
+    if not expected or not hmac.compare_digest(body.passcode, expected):
+        raise HTTPException(403, "Invalid owner passcode")
+    secure = request.url.scheme == "https" or bool(os.getenv("RENDER"))
+    response.set_cookie(
+        key=OWNER_COOKIE_NAME,
+        value=_make_owner_token(),
+        max_age=OWNER_COOKIE_TTL,
+        httponly=True,
+        samesite="lax",
+        secure=secure,
+        path="/",
+    )
+    return {"is_owner": True}
+
+
+@app.post("/owner/logout")
+def owner_logout(response: Response):
+    response.delete_cookie(key=OWNER_COOKIE_NAME, path="/")
+    return {"is_owner": False}
+
+
+@app.get("/export", dependencies=[Depends(require_owner)])
+def export_database():
+    db_file = Path(DB_PATH)
+    if not db_file.exists():
+        raise HTTPException(404, "Database file not found")
+    return FileResponse(
+        path=db_file,
+        media_type="application/octet-stream",
+        filename="wardrobe.db",
+    )
+
+
 @app.get("/")
 def home():
     index_file = STATIC_DIR / "index.html"
@@ -117,7 +255,7 @@ def home():
     return {"message": "Smart Wardrobe API is running. Open /docs to test it."}
 
 
-@app.post("/users")
+@app.post("/users", dependencies=[Depends(require_owner)])
 def create_user(user: NewUser):
     return {"user_id": add_user(user.name, user.city)}
 
@@ -127,7 +265,7 @@ def get_items(user_id: int = 1):
     return [public_item(item) for item in list_items(user_id)]
 
 
-@app.post("/items/photo")
+@app.post("/items/photo", dependencies=[Depends(require_owner)])
 def upload_photo(file: UploadFile = File(...)):
     suffix = Path(file.filename or "").suffix.lower() or ".jpg"
     if suffix not in (".jpg", ".jpeg", ".png", ".webp"):
@@ -138,6 +276,7 @@ def upload_photo(file: UploadFile = File(...)):
     with path.open("wb") as f:
         shutil.copyfileobj(file.file, f)
 
+    strip_exif_image(path)
     img, image_bytes = prepare_image(path)
     make_clean_image(img, PREVIEW / f"{upload_id}.jpg")
     tags = tag_photo(image_bytes)
@@ -148,7 +287,7 @@ def upload_photo(file: UploadFile = File(...)):
     }
 
 
-@app.post("/items")
+@app.post("/items", dependencies=[Depends(require_owner)])
 def create_item(item: NewItem, user_id: int = 1):
     if item.upload_id and not re.fullmatch(r"[0-9a-f]{32}", item.upload_id):
         raise HTTPException(400, "Invalid upload_id")
@@ -177,7 +316,7 @@ def create_item(item: NewItem, user_id: int = 1):
     return public_item(saved)
 
 
-@app.delete("/items/{item_id}")
+@app.delete("/items/{item_id}", dependencies=[Depends(require_owner)])
 def remove_item(item_id: int, user_id: int = 1):
     try:
         deleted = delete_item(user_id, item_id)
@@ -193,14 +332,15 @@ def read_preferences(user_id: int = 1):
     return get_preferences(user_id)
 
 
-@app.post("/preferences")
+@app.post("/preferences", dependencies=[Depends(require_owner)])
 def create_preference(pref: NewPreference, user_id: int = 1):
     add_preference(user_id, pref.pref_type, pref.attribute, pref.value)
     return get_preferences(user_id)
 
 
 @app.post("/outfits/suggest")
-def suggest(req: SuggestRequest, user_id: int = 1):
+def suggest(req: SuggestRequest, request: Request, user_id: int = 1):
+    check_suggest_rate_limit(request)
     weather = req.weather or get_weather(ask_user=False)
     if weather == "weather unknown":
         return {
@@ -227,13 +367,14 @@ def suggest(req: SuggestRequest, user_id: int = 1):
 
 
 @app.post("/outfits/{outfit_id}/feedback")
-def give_feedback(outfit_id: int, fb: Feedback):
+def give_feedback(outfit_id: int, fb: Feedback, request: Request):
     if fb.status == "skipped" and not fb.skip_reason:
         raise HTTPException(400, "Please choose a skip reason")
-    record_feedback(outfit_id, fb.status, fb.skip_reason)
-    return {"outfit_id": outfit_id, "status": fb.status}
+    source = "owner" if is_owner_request(request) else "visitor"
+    record_feedback(outfit_id, fb.status, fb.skip_reason, source=source)
+    return {"outfit_id": outfit_id, "status": fb.status, "source": source}
 
 
 @app.get("/metrics")
-def metrics(user_id: int = 1):
-    return compute_metrics(user_id)
+def metrics(user_id: int = 1, source: Literal["owner", "visitor"] = "owner"):
+    return compute_metrics(user_id, source=source)
