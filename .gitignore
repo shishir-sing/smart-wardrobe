@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+
+# Keep wardrobe.db and photos/clean/ for the live portfolio demo!
+photos/inbox/*
+photos/originals/*
+photos/preview/*
+photos/cards/*
+!photos/clean/
