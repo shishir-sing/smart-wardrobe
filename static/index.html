@@ -1079,15 +1079,28 @@
     }
   
 
-    /* PM Portfolio & Navbar Fixes */
-    .topbar-inner { gap: 12px; flex-wrap: nowrap; }
-    .brand { flex-shrink: 0; }
-    .nav { flex-wrap: nowrap; gap: 2px; overflow-x: auto; scrollbar-width: none; }
-    .nav::-webkit-scrollbar { display: none; }
-    .nav-btn { white-space: nowrap; padding: 7px 11px; font-size: 13px; }
-    .status-group { flex-shrink: 0; gap: 6px; }
+    /* PM Portfolio & Navbar Fixes (Clean 2-row header so all 6 tabs always fit) */
+    .topbar-inner {
+      height: auto;
+      padding: 12px 24px 10px;
+      gap: 10px 16px;
+      flex-wrap: wrap;
+    }
+    .brand { flex-shrink: 0; order: 1; }
+    .status-group { flex-shrink: 0; gap: 8px; order: 2; margin-left: auto; }
+    .nav {
+      order: 3;
+      flex: 1 0 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      overflow-x: visible;
+    }
+    .nav-btn { white-space: nowrap; padding: 7px 13px; font-size: 13px; }
     .status-pill { white-space: nowrap; font-size: 11px; padding: 4px 9px; }
-    .owner-bar input { width: 112px; padding: 5px 8px; font-size: 12px; }
+    .owner-bar input { width: 120px; padding: 5px 8px; font-size: 12px; }
 
     /* Closet Switcher */
     .closet-bar {
