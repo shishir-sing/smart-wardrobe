@@ -18,7 +18,13 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from database import DB_PATH, get_connection, migrate_feedback_events
+from database import (
+    DB_PATH,
+    get_connection,
+    migrate_feedback_events,
+    record_system_event,
+    seed_demo_wardrobe,
+)
 from wardrobe import (
     add_user,
     add_item,
@@ -43,6 +49,7 @@ for folder in (INBOX, ORIGINALS, CLEAN, PREVIEW, CARDS, STATIC_DIR):
     folder.mkdir(parents=True, exist_ok=True)
 
 migrate_feedback_events()
+DEMO_USER_ID = seed_demo_wardrobe()
 
 OWNER_COOKIE_NAME = "sw_owner"
 OWNER_COOKIE_TTL = int(os.getenv("OWNER_COOKIE_TTL_SECONDS", "3600"))
@@ -164,6 +171,14 @@ class NewPreference(BaseModel):
 class SuggestRequest(BaseModel):
     occasion: str
     weather: Optional[str] = None
+    user_id: Optional[int] = None
+
+
+class SwapRequest(BaseModel):
+    item_id: int
+    current_item_ids: list[int] = []
+    exclude_ids: list[int] = []
+    user_id: int = 1
 
 
 class Feedback(BaseModel):
@@ -195,9 +210,65 @@ def index_item(item):
     conn.close()
 
 
+def ensure_user_embeddings(user_id: int):
+    """Lazily embed any items missing embeddings (e.g., freshly seeded demo closet)."""
+    conn = get_connection()
+    rows = conn.execute(
+        "SELECT id, name, category, color, pattern, formality, season FROM items WHERE user_id = ? AND embedding IS NULL",
+        (user_id,),
+    ).fetchall()
+    conn.close()
+    if not rows:
+        return
+    texts = [
+        f"{r['name']}. {r['color']} {r['pattern']} {r['category']}. Formality: {r['formality']}. Season: {r['season']}."
+        for r in rows
+    ]
+    vectors = embed_texts(texts)
+    conn = get_connection()
+    for r, vec in zip(rows, vectors):
+        conn.execute("UPDATE items SET embedding = ? WHERE id = ?", (to_blob(vec), r["id"]))
+    conn.commit()
+    conn.close()
+
+
+def _violates_avoids(item: dict, avoids: list[dict]) -> bool:
+    haystack = " ".join(
+        str(item.get(k) or "").lower()
+        for k in ("name", "color", "pattern", "formality", "category")
+    )
+    for pref in avoids:
+        val = str(pref.get("value") or "").strip().lower()
+        if val and val in haystack:
+            return True
+    return False
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/closets")
+def get_closets():
+    return {
+        "owner_user_id": 1,
+        "demo_user_id": DEMO_USER_ID,
+        "closets": [
+            {
+                "id": 1,
+                "label": "My Closet (Read-Only)",
+                "badge": "Dogfooding",
+                "description": "Shishir's real closet used for daily dogfooding. Read-only for visitors.",
+            },
+            {
+                "id": DEMO_USER_ID,
+                "label": "Seeded Demo Closet",
+                "badge": "Sample Capsule",
+                "description": "A 13-piece sample student/intern capsule wardrobe you can test freely.",
+            },
+        ],
+    }
 
 
 @app.get("/weather")
@@ -341,17 +412,25 @@ def create_preference(pref: NewPreference, user_id: int = 1):
 @app.post("/outfits/suggest")
 def suggest(req: SuggestRequest, request: Request, user_id: int = 1):
     check_suggest_rate_limit(request)
+    target_user_id = req.user_id or user_id
+    ensure_user_embeddings(target_user_id)
+
     weather = req.weather or get_weather(ask_user=False)
     if weather == "weather unknown":
+        record_system_event("fallback_trigger", "weather_manual_prompt", target_user_id)
         return {
             "needs_weather": True,
             "message": "I couldn't check the weather. What's it like outside?",
             "options": ["Hot and sunny", "Hot and humid", "Rainy", "Pleasant", "Cold"],
         }
 
-    results = suggest_outfits(user_id, req.occasion, weather)
+    results = suggest_outfits(target_user_id, req.occasion, weather)
     if not results:
+        record_system_event("validator_block", f"all_candidates_rejected:{req.occasion}", target_user_id)
         raise HTTPException(422, "Couldn't build a valid outfit from this wardrobe. Try adding more items.")
+
+    if len(results) < 3:
+        record_system_event("validator_block", f"partial_filter:{3 - len(results)}_dropped", target_user_id)
 
     outfits = []
     for outfit_id, outfit, items in results:
@@ -363,7 +442,48 @@ def suggest(req: SuggestRequest, request: Request, user_id: int = 1):
             "items": [public_item(i) for i in items],
             "card_url": image_url(card),
         })
-    return {"occasion": req.occasion, "weather": weather, "outfits": outfits}
+    return {"occasion": req.occasion, "weather": weather, "user_id": target_user_id, "outfits": outfits}
+
+
+@app.post("/outfits/{outfit_id}/swap")
+def swap_outfit_item(outfit_id: int, req: SwapRequest):
+    items = list_items(req.user_id)
+    by_id = {i["id"]: i for i in items}
+    target = by_id.get(req.item_id)
+    if not target:
+        raise HTTPException(404, "Item not found in this closet")
+
+    prefs = get_preferences(req.user_id)
+    avoids = [p for p in prefs if p.get("pref_type") == "avoid"]
+    in_outfit = set(req.current_item_ids) | {req.item_id}
+    recently_tried = set(req.exclude_ids)
+
+    same_cat = [
+        i for i in items
+        if i["category"] == target["category"]
+        and i["id"] not in in_outfit
+        and not _violates_avoids(i, avoids)
+    ]
+    if not same_cat:
+        raise HTTPException(404, f"No other {target['category']} available to swap in this closet.")
+
+    fresh = [i for i in same_cat if i["id"] not in recently_tried]
+    pool = fresh or same_cat
+
+    def score(cand):
+        return (
+            1 if cand.get("formality") == target.get("formality") else 0,
+            1 if cand.get("season") in (target.get("season"), "all") else 0,
+        )
+
+    pool.sort(key=score, reverse=True)
+    replacement = pool[0]
+    record_system_event("swap_item", f"outfit={outfit_id}:{req.item_id}->{replacement['id']}", req.user_id)
+    return {
+        "outfit_id": outfit_id,
+        "replaced_item_id": req.item_id,
+        "new_item": public_item(replacement),
+    }
 
 
 @app.post("/outfits/{outfit_id}/feedback")

@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Wardrobe — AI Stylist &amp; RAG Studio</title>
+  <title>Smart Wardrobe — Decide what to wear in 10 seconds</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
+
     :root {
       --bg: #F7F6F2;
       --surface: #FFFFFF;
@@ -1076,6 +1077,164 @@
       .pref-form { grid-template-columns: 1fr; }
       .page-title { font-size: 32px; }
     }
+  
+
+    /* PM Portfolio & Navbar Fixes */
+    .topbar-inner { gap: 12px; flex-wrap: nowrap; }
+    .brand { flex-shrink: 0; }
+    .nav { flex-wrap: nowrap; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav-btn { white-space: nowrap; padding: 7px 11px; font-size: 13px; }
+    .status-group { flex-shrink: 0; gap: 6px; }
+    .status-pill { white-space: nowrap; font-size: 11px; padding: 4px 9px; }
+    .owner-bar input { width: 112px; padding: 5px 8px; font-size: 12px; }
+
+    /* Closet Switcher */
+    .closet-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .closet-bar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .closet-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-soft, #f3f1ec);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+    }
+    .closet-note { font-size: 12px; color: var(--ink-secondary); }
+
+    /* Why This Outfit & Swap-One-Item */
+    .why-box {
+      background: var(--bg-soft, #f7f5f0);
+      border-left: 3px solid var(--ink, #1c1917);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      margin: 10px 0 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+    .why-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+    .mini-item { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+    .mini-item-main { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .swap-btn {
+      flex-shrink: 0;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .swap-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .swap-btn:disabled { opacity: 0.5; cursor: wait; }
+    .swapped-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e8f5e9;
+      color: #1b5e20;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .swap-hint {
+      font-size: 11px;
+      color: var(--ink-tertiary);
+      margin-bottom: 8px;
+    }
+
+    /* Tables (Metrics, Case Study, PRD) */
+    .data-table-wrap { overflow-x: auto; margin-top: 12px; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .data-table th, .data-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .data-table th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+      background: var(--bg-soft, #f7f5f0);
+    }
+    .data-table td.mono { font-family: var(--font-mono); white-space: nowrap; }
+    .table-footnote {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    /* Case Study & Roadmap & PRD Layouts */
+    .cs-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    .roadmap-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px; }
+    .roadmap-col {
+      background: var(--bg-soft, #f7f5f0);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .roadmap-col.wont { background: #fbf6f6; border-color: #ebd5d5; }
+    .roadmap-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+    .roadmap-col ul { margin: 0; padding-left: 16px; font-size: 13px; color: var(--ink-secondary); line-height: 1.55; }
+    .roadmap-col li { margin-bottom: 6px; }
+    .prd-toc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+    .prd-section { margin-bottom: 20px; }
+    .prd-section h2 { font-size: 18px; margin: 0 0 8px; font-weight: 600; }
+    .prd-section h3 { font-size: 14px; margin: 12px 0 6px; font-weight: 600; }
+    .prd-section p, .prd-section li { font-size: 13.5px; line-height: 1.6; color: var(--ink-secondary); }
+    .prd-section ul { margin: 6px 0 0; padding-left: 18px; }
+
+    @media (max-width: 1120px) {
+      .roadmap-grid { grid-template-columns: 1fr 1fr; }
+      .status-pill { display: none; }
+    }
+    @media (max-width: 760px) {
+      .cs-grid-2, .roadmap-grid { grid-template-columns: 1fr; }
+      .topbar-inner { flex-wrap: wrap; padding: 10px 14px; }
+    }
+
   </style>
 </head>
 <body>
@@ -1083,14 +1242,16 @@
     <div class="topbar-inner">
       <a class="brand" href="#" onclick="switchTab('stylist'); return false;">
         <span class="brand-title">Smart Wardrobe</span>
-        <span class="brand-tag">RAG Stylist</span>
+        <span class="brand-tag">10s Outfit Planner</span>
       </a>
 
       <nav class="nav" aria-label="Main navigation">
         <button class="nav-btn active" data-tab="stylist" onclick="switchTab('stylist')">Stylist</button>
         <button class="nav-btn" data-tab="wardrobe" onclick="switchTab('wardrobe')">Wardrobe</button>
         <button class="nav-btn" data-tab="preferences" onclick="switchTab('preferences')">Preferences</button>
-        <button class="nav-btn" data-tab="metrics" onclick="switchTab('metrics')">Metrics &amp; System</button>
+        <button class="nav-btn" data-tab="casestudy" onclick="switchTab('casestudy')">Case Study</button>
+        <button class="nav-btn" data-tab="prd" onclick="switchTab('prd')">PRD</button>
+        <button class="nav-btn" data-tab="hood" onclick="switchTab('hood')">Under the Hood</button>
       </nav>
 
       <div class="status-group">
@@ -1109,30 +1270,42 @@
   </header>
 
   <main class="container">
-    <!-- TAB 1: STYLIST -->
+    <!-- TAB 1: STYLIST (HOME) -->
     <section class="tab-panel active" id="tab-stylist">
       <div class="section-head">
         <div>
-          <h1 class="page-title">Outfit Stylist</h1>
-          <p class="page-sub">Grounded in the closet inventory, style preferences, live weather, and cosine-retrieved rules. Every recommendation is validated before rendering.</p>
+          <h1 class="page-title">Decide what to wear in 10 seconds, from clothes you already own.</h1>
+          <p class="page-sub">Pick an occasion and today's weather to get three complete outfits built strictly from your closet—respecting your likes, hard avoids, and what you wore recently.</p>
         </div>
+      </div>
+
+      <div class="closet-bar">
+        <div class="closet-bar-left">
+          <span class="field-label" style="margin:0;">Active Closet</span>
+          <div class="view-toggle" role="group" aria-label="Closet selector">
+            <button id="closet-btn-owner" class="active" onclick="switchCloset('owner')">My Closet (Read-Only)</button>
+            <button id="closet-btn-demo" onclick="switchCloset('demo')">Demo Closet (Seeded)</button>
+          </div>
+          <span class="closet-badge" id="closetBadge">Dogfooding · Read-Only</span>
+        </div>
+        <span class="closet-note" id="closetNote">Try either closet freely—your actions never overwrite my personal closet or owner metrics.</span>
       </div>
 
       <div class="card">
         <form class="composer" id="suggestForm" onsubmit="handleSuggest(event)">
           <div>
-            <label class="field-label" for="occasionInput">Occasion or Context</label>
+            <label class="field-label" for="occasionInput">Occasion or Plan</label>
             <input id="occasionInput" type="text" placeholder="e.g. College presentation, evening dinner, job interview" value="College presentation" required />
           </div>
           <div>
-            <label class="field-label" for="weatherSelect">Weather Context</label>
+            <label class="field-label" for="weatherSelect">Weather</label>
             <select id="weatherSelect">
               <option value="">Auto-detect (Delhi)</option>
-              <option value="Hot and sunny, 35 C">Hot and sunny (35 C)</option>
-              <option value="Hot and humid, 32 C">Hot and humid (32 C)</option>
-              <option value="Pleasant, 24 C">Pleasant (24 C)</option>
-              <option value="Cool evening, 16 C">Cool evening (16 C)</option>
-              <option value="Rainy, 26 C">Rainy (26 C)</option>
+              <option value="Hot and sunny, 35 C">Hot and sunny (35°C)</option>
+              <option value="Hot and humid, 32 C">Hot and humid (32°C)</option>
+              <option value="Pleasant, 24 C">Pleasant (24°C)</option>
+              <option value="Cool evening, 16 C">Cool evening (16°C)</option>
+              <option value="Rainy, 26 C">Rainy (26°C)</option>
             </select>
           </div>
           <button class="btn btn-primary" type="submit" id="suggestBtn">Suggest Outfits</button>
@@ -1144,7 +1317,7 @@
           <button type="button" class="chip" onclick="pickOccasion('College presentation')">College presentation</button>
           <button type="button" class="chip" onclick="pickOccasion('Casual college day')">Casual college day</button>
           <button type="button" class="chip" onclick="pickOccasion('Evening dinner with friends')">Evening dinner</button>
-          <button type="button" class="chip" onclick="pickOccasion('College fest cultural evening')">Festive cultural evening</button>
+          <button type="button" class="chip" onclick="pickOccasion('College fest cultural evening')">Festive evening</button>
           <button type="button" class="chip" onclick="pickOccasion('Rainy commute to campus')">Rainy commute</button>
         </div>
 
@@ -1156,13 +1329,13 @@
 
       <div class="pipeline-loader" id="suggestLoader">
         <div class="spinner"></div>
-        <div class="loader-steps" id="loaderStepText">Retrieving relevant garments &amp; style rules via cosine similarity…</div>
+        <div class="loader-steps" id="loaderStepText">Checking your closet for weather-appropriate pieces…</div>
       </div>
 
       <div id="resultsContainer">
         <div class="empty-state">
-          <h3>Select an occasion to build three validated looks</h3>
-          <p>The stylist retrieves your top items per category, applies your Likes &amp; Avoids, suppresses recently worn items, and composes downloadable studio outfit cards.</p>
+          <h3>Pick an occasion to get three ready-to-wear outfits</h3>
+          <p>Every outfit uses only clothes from the active closet, explains why the pieces work together, and lets you swap any single item in one click.</p>
         </div>
       </div>
     </section>
@@ -1171,10 +1344,16 @@
     <section class="tab-panel" id="tab-wardrobe">
       <div class="section-head">
         <div>
-          <h1 class="page-title">Wardrobe Inventory</h1>
-          <p class="page-sub">Each garment is stored in SQLite with a Gemini text embedding for retrieval and a studio cutout generated via <code style="font-family:var(--font-mono);font-size:12px;">rembg</code>.</p>
+          <h1 class="page-title">Wardrobe</h1>
+          <p class="page-sub">Every piece in the active closet, ready to mix and match. Start with a quick text line and add photos anytime.</p>
         </div>
-        <button class="btn btn-primary owner-only" onclick="openAddModal()">+ Add Garment</button>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="view-toggle" role="group" aria-label="Wardrobe closet selector">
+            <button id="w-closet-owner" class="active" onclick="switchCloset('owner')">My Closet (Read-Only)</button>
+            <button id="w-closet-demo" onclick="switchCloset('demo')">Demo Closet</button>
+          </div>
+          <button class="btn btn-primary owner-only" onclick="openAddModal()">+ Add Garment</button>
+        </div>
       </div>
 
       <div class="filter-bar" id="categoryFilters"></div>
@@ -1186,19 +1365,19 @@
       <div class="section-head">
         <div>
           <h1 class="page-title">Style Preferences</h1>
-          <p class="page-sub">Rules added here are injected into the Gemini prompt and enforced deterministically by the Python post-validator so avoided colors and fits are never suggested.</p>
+          <p class="page-sub">Set colors, patterns, and styles you love—plus hard avoids that are strictly blocked from ever appearing in your outfits.</p>
         </div>
       </div>
 
       <div class="pref-layout">
         <div class="card">
           <label class="field-label">Likes</label>
-          <p style="font-size:13px;color:var(--ink-secondary);">Preferred colors, patterns, and silhouettes leaned toward during styling.</p>
+          <p style="font-size:13px;color:var(--ink-secondary);">Preferred colors, patterns, and fits leaned toward when building looks.</p>
           <div class="pref-list" id="likesList"></div>
         </div>
         <div class="card">
           <label class="field-label">Hard Avoids</label>
-          <p style="font-size:13px;color:var(--ink-secondary);">Strictly blocked in validation—any suggestion containing these is discarded.</p>
+          <p style="font-size:13px;color:var(--ink-secondary);">Strictly blocked—any outfit containing these is automatically discarded before you see it.</p>
           <div class="pref-list" id="avoidsList"></div>
         </div>
       </div>
@@ -1230,67 +1409,356 @@
       </div>
     </section>
 
-    <!-- TAB 4: METRICS & SYSTEM -->
-    <section class="tab-panel" id="tab-metrics">
+    <!-- TAB 4: CASE STUDY -->
+    <section class="tab-panel" id="tab-casestudy">
       <div class="section-head">
         <div>
-          <h1 class="page-title">Evaluation &amp; Architecture</h1>
-          <p class="page-sub">Live product telemetry computed from SQLite feedback events alongside the end-to-end RAG and deterministic guardrail pipeline.</p>
+          <h1 class="page-title">Product Case Study</h1>
+          <p class="page-sub">Why this exists, what real students and interns reported in discovery, what broke during dogfooding, and what I chose not to build.</p>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn" onclick="switchTab('prd')">Read Full PRD →</button>
+      </div>
+
+      <div class="cs-grid-2">
+        <div class="card">
+          <label class="field-label">Target User</label>
+          <h3 style="margin:6px 0 8px;font-size:17px;">Indian College Students &amp; Early-Career Interns</h3>
+          <p style="font-size:13.5px;color:var(--ink-secondary);line-height:1.6;">
+            Commuting in shifting Delhi weather (heat, humidity, winter chill, monsoon) while juggling morning classes, office internships, presentations, and evening plans—with a real, finite closet rather than an influencer wardrobe.
+          </p>
+        </div>
+        <div class="card">
+          <label class="field-label">Job To Be Done (JTBD)</label>
+          <h3 style="margin:6px 0 8px;font-size:17px;">Get dressed in 10 seconds without repeating the same 3 outfits</h3>
+          <p style="font-size:13.5px;color:var(--ink-secondary);line-height:1.6;">
+            <em>"When I'm getting ready for a specific event or morning commute, give me three complete, weather-appropriate outfits made strictly from clothes I already own—so I stop defaulting to my safe outfit without spending an hour setting up an app."</em>
+          </p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <label class="field-label">Discovery Form Results (Informal Student Survey · Counts)</label>
+        <p style="font-size:13px;color:var(--ink-secondary);margin-top:4px;">
+          Before polishing the product, I ran a 60-second Google Form with college students and interns to test whether the problem was worth solving and identify instant uninstall triggers.
+        </p>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Discovery Question</th>
+                <th>Top Signals (Exported Form Counts)</th>
+                <th>Product Decision Driven</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Who responded?</strong></td>
+                <td class="mono">5 College students · 1 Intern/Working</td>
+                <td>Focused default occasions on campus presentations, interviews, and daily commutes.</td>
+              </tr>
+              <tr>
+                <td><strong>"Nothing to wear" frequency</strong></td>
+                <td class="mono">4 weekly or almost daily · 2 monthly</td>
+                <td>Validated recurring morning decision fatigue despite owning enough clothes.</td>
+              </tr>
+              <tr>
+                <td><strong>Current fallback when unsure</strong></td>
+                <td class="mono">5 wear usual safe outfit · 1 buys new · 1 asks friend</td>
+                <td>Added 3-day repeat suppression to break the safe-outfit loop.</td>
+              </tr>
+              <tr>
+                <td><strong>Biggest daily annoyances</strong></td>
+                <td class="mono">3 weather/commute · 3 repeating 3 outfits · 2 switching plans · 1 events</td>
+                <td>Auto-detected live Delhi weather + manual fallback right in the composer.</td>
+              </tr>
+              <tr>
+                <td><strong>Instant uninstall triggers</strong></td>
+                <td class="mono">3 disliked colors/styles · 2 clothes not owned · 2 slow setup · 2 photo privacy</td>
+                <td>Built hard avoids, owned-only validation, text-first onboarding, and EXIF stripping.</td>
+              </tr>
+              <tr>
+                <td><strong>#1 value wanted</strong></td>
+                <td class="mono">3 specific events · 2 daily morning · 1 missing pieces to buy</td>
+                <td>Prioritized event &amp; morning styling as P0; scoped closet-gap buying list to Next.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">
+          <strong>Sample transparency:</strong> Table shows exact counts from the 6 exported Google Form responses (out of 8 informal student responses collected during discovery). Verbatim weekly headaches included <em>"Whether I should wear summer or winter outfits"</em> and <em>"wearing the same clothes 4 days in a row."</em>
+        </p>
+      </div>
+
+      <div class="cs-grid-2">
+        <div class="card">
+          <label class="field-label">Friction Point #1 · Setup Fatigue</label>
+          <h3 style="margin:6px 0 8px;font-size:16px;">Photographing a whole closet kills onboarding</h3>
+          <p style="font-size:13.5px;color:var(--ink-secondary);line-height:1.6;">
+            <strong>What happened:</strong> Both personal dogfooding and survey feedback (2/6 flagged slow setup as an instant delete trigger) showed that forcing photo uploads upfront delays first value.
+          </p>
+          <p style="font-size:13.5px;color:var(--ink);line-height:1.6;margin-top:8px;">
+            <strong>What I changed:</strong> Switched to <strong>gradual, text-first onboarding</strong>—garments work immediately from a single typed line and upgrade cleanly when photos are added later. Also added a <strong>Seeded Demo Closet</strong> so visitors can test in 10 seconds with zero setup.
+          </p>
+        </div>
+        <div class="card">
+          <label class="field-label">Friction Point #2 · Trust, Privacy &amp; AI Misses</label>
+          <h3 style="margin:6px 0 8px;font-size:16px;">One bad item or privacy fear breaks trust</h3>
+          <p style="font-size:13.5px;color:var(--ink-secondary);line-height:1.6;">
+            <strong>What happened:</strong> Users won't tolerate hallucinated clothes, hated styles, or exposed home GPS metadata in bedroom closet photos—and rejecting an entire 3-piece outfit because of one wrong shirt feels wasteful.
+          </p>
+          <p style="font-size:13.5px;color:var(--ink);line-height:1.6;margin-top:8px;">
+            <strong>What I changed:</strong> Added <strong>automatic EXIF metadata stripping</strong> on upload, <strong>strict post-generation checks</strong> blocking unowned IDs and hard avoids, a clear <strong>"Why this outfit"</strong> rationale, and a one-click <strong>Swap</strong> button on every individual piece.
+          </p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <label class="field-label">Product Roadmap &amp; Deliberate Non-Goals</label>
+        <div class="roadmap-grid">
+          <div class="roadmap-col">
+            <span class="roadmap-tag">Now · Shipped (v1.1)</span>
+            <ul>
+              <li>3 complete outfits from owned clothes only</li>
+              <li>Live Delhi weather + manual fallback</li>
+              <li>Hard Likes/Avoids &amp; 3-day repeat cooldown</li>
+              <li>"Why this outfit" + 1-click Swap Item</li>
+              <li>EXIF stripping, Owner Mode, Demo Closet &amp; isolated metrics</li>
+            </ul>
+          </div>
+          <div class="roadmap-col">
+            <span class="roadmap-tag">Next · v1.2</span>
+            <ul>
+              <li>Closet Gap Analyzer ("2–3 missing pieces to buy next")</li>
+              <li>Multi-event day plans (class/office → gym or evening hangout)</li>
+              <li>Inline photo upload directly on text-only wardrobe cards</li>
+            </ul>
+          </div>
+          <div class="roadmap-col">
+            <span class="roadmap-tag">Later · v2.0</span>
+            <ul>
+              <li>Multi-user accounts with persistent cloud DB &amp; object storage</li>
+              <li>Optional one-tap browser location weather</li>
+              <li>Laundry / wear-count tracking for rotation balance</li>
+            </ul>
+          </div>
+          <div class="roadmap-col wont">
+            <span class="roadmap-tag">Won't Build</span>
+            <ul>
+              <li><strong>Social outfit feed:</strong> Adds anxiety &amp; moderation overhead without solving morning speed.</li>
+              <li><strong>Fast-fashion affiliate ads:</strong> Conflicts with wearing clothes you already own.</li>
+              <li><strong>AR virtual try-on:</strong> High latency and privacy risk for minimal morning value.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PRD -->
+    <section class="tab-panel" id="tab-prd">
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Product Requirements Document (PRD)</h1>
+          <p class="page-sub">Smart Wardrobe AI Assistant · Author: Shishir Singh · Status: Live Prototype &amp; Dogfooding v1.1</p>
+        </div>
+        <a class="btn btn-primary" href="https://docs.google.com/document/d/1y7xKQ0fU7-EoEEeK_d1N_gW2I_BaiQwzXrrqOlQbrXo/edit" target="_blank" rel="noopener">Open in Google Docs ↗</a>
+      </div>
+
+      <div class="prd-toc">
+        <a class="chip" href="#prd-1">1. Executive Summary</a>
+        <a class="chip" href="#prd-2">2. User Personas</a>
+        <a class="chip" href="#prd-3">3. User Stories</a>
+        <a class="chip" href="#prd-4">4. Feature Breakdown</a>
+        <a class="chip" href="#prd-5">5. Acceptance Criteria</a>
+        <a class="chip" href="#prd-6">6. Tech Architecture</a>
+        <a class="chip" href="#prd-7">7. Data Models</a>
+        <a class="chip" href="#prd-8">8. Timeline</a>
+        <a class="chip" href="#prd-9">9. Success Metrics</a>
+      </div>
+
+      <div class="card prd-section" id="prd-1">
+        <h2>1. Executive Summary</h2>
+        <p><strong>Problem:</strong> College students and early-career interns own enough clothes yet repeatedly default to the same 2–3 safe outfits due to morning decision fatigue, shifting weather/commute conditions, and uncertainty about event-appropriate dressing.</p>
+        <p style="margin-top:8px;"><strong>Solution:</strong> Smart Wardrobe recommends three complete, weather- and occasion-matched outfits strictly from clothes the user already owns—combining semantic retrieval with deterministic validation guardrails, gradual text-or-photo onboarding, automatic EXIF privacy stripping, and one-click item swaps.</p>
+      </div>
+
+      <div class="card prd-section" id="prd-2">
+        <h2>2. User Personas</h2>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Persona</th><th>Context</th><th>Core Friction</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Aarav (College Student)</strong></td><td>Undergraduate balancing lectures, presentations, and social plans.</td><td>Feels "nothing to wear" weekly/daily; defaults to safe outfits; refuses long setup.</td></tr>
+              <tr><td><strong>Riya (Commuting Intern)</strong></td><td>Intern navigating Delhi metro/auto commutes + AC offices.</td><td>Weather swings vs. office dress code; strict sensitivity to closet photo privacy.</td></tr>
+              <tr><td><strong>Portfolio Evaluator</strong></td><td>Hiring manager or PM reviewing the live prototype.</td><td>Needs to test real styling &amp; metrics quickly without altering owner data.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card prd-section" id="prd-3">
+        <h2>3. User Stories</h2>
+        <ul>
+          <li><strong>Gradual Onboarding:</strong> Add garments via a quick text line first or upload photos for vision auto-tagging so setup never blocks first value.</li>
+          <li><strong>Event &amp; Weather Styling:</strong> Enter an occasion with auto-detected Delhi weather (or manual fallback) and receive 3 grounded outfits.</li>
+          <li><strong>Hard Style Guardrails:</strong> Configure Like and Avoid rules so disliked colors, patterns, or fits never appear.</li>
+          <li><strong>AI Failure Recovery:</strong> Read a clear "Why this outfit" explanation and swap any single piece in one click without discarding the whole look.</li>
+          <li><strong>Anti-Repetition &amp; Privacy:</strong> Suppress recently worn items for 3 days, strip EXIF metadata automatically on upload, and isolate visitor demos from owner metrics.</li>
+        </ul>
+      </div>
+
+      <div class="card prd-section" id="prd-4">
+        <h2>4. Feature Breakdown</h2>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Feature</th><th>Priority</th><th>User Driver</th></tr></thead>
+            <tbody>
+              <tr><td>Grounded Category-RAG Outfit Engine</td><td class="mono">P0</td><td>Owned-only styling; zero hallucinated garments.</td></tr>
+              <tr><td>Deterministic Python Validator</td><td class="mono">P0</td><td>Blocks unowned IDs, incomplete looks, and hard avoids.</td></tr>
+              <tr><td>Gradual Text + Photo Onboarding</td><td class="mono">P0</td><td>Eliminates upfront setup fatigue.</td></tr>
+              <tr><td>Live Weather + Manual Fallback</td><td class="mono">P0</td><td>Solves Delhi seasonal and commute uncertainty.</td></tr>
+              <tr><td>Why-This-Outfit + Swap One Item</td><td class="mono">P0</td><td>Graceful recovery when 1 of 3 pieces feels off.</td></tr>
+              <tr><td>Owner Mode, EXIF Strip, Rate Limits &amp; Demo Closet</td><td class="mono">P0</td><td>Privacy protection, cost control, and safe recruiter evaluation.</td></tr>
+              <tr><td>Downloadable Studio Outfit Cards</td><td class="mono">P1</td><td>Quick visual scan &amp; shareable lookbook cards.</td></tr>
+              <tr><td>Closet Gap Analyzer &amp; Multi-Event Day Swaps</td><td class="mono">P2</td><td>Identifies 2–3 missing staples; handles class → evening transitions.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card prd-section" id="prd-5">
+        <h2>5. Acceptance Criteria</h2>
+        <ul>
+          <li><strong>Grounded Output:</strong> Every displayed outfit uses only valid item IDs from the active closet, includes base layer + footwear, and contains zero avoided attributes.</li>
+          <li><strong>Owner Security:</strong> Without a valid signed HttpOnly owner cookie, all write routes and <code>/export</code> return HTTP <code>403</code> and write buttons stay hidden; <code>OWNER_PASSCODE</code> is never logged.</li>
+          <li><strong>Visitor Isolation:</strong> Visitors can style from either closet, swap items, and log feedback under <code>source='visitor'</code> without mutating owner outfits or owner metrics.</li>
+          <li><strong>Rate Limits &amp; Privacy:</strong> Per-IP hourly and daily global caps return friendly HTTP <code>429</code> messages; EXIF metadata is stripped on every upload and via batch script.</li>
+        </ul>
+      </div>
+
+      <div class="card prd-section" id="prd-6">
+        <h2>6. Tech Architecture</h2>
+        <p>Lightweight Python full-stack architecture: single-file frontend (<code>static/index.html</code>) served by FastAPI/Uvicorn (<code>api.py</code>), Gemini Flash-Lite inference with automatic model fallback (<code>ai_client.py</code>), cosine-similarity retrieval over SQLite vector BLOBs (<code>retriever.py</code>), deterministic Python post-validation (<code>outfit_engine.py</code>), Pillow studio card rendering &amp; EXIF stripping (<code>strip_exif.py</code>), hosted on Render (Singapore).</p>
+      </div>
+
+      <div class="card prd-section" id="prd-7">
+        <h2>7. Data Models &amp; Schema</h2>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Table</th><th>Key Columns</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">users</td><td>id, name, city</td><td>Separates Owner closet (id=1) and Seeded Demo closet.</td></tr>
+              <tr><td class="mono">items</td><td>id, user_id, name, category, color, pattern, formality, season, photo_path, embedding</td><td>Closet inventory with vector embeddings.</td></tr>
+              <tr><td class="mono">preferences</td><td>id, user_id, pref_type (like/avoid), attribute, value</td><td>Hard style guardrails.</td></tr>
+              <tr><td class="mono">outfits &amp; outfit_items</td><td>id, user_id, occasion, weather, reason, status, worn_on</td><td>Generated looks and 3-day repeat history.</td></tr>
+              <tr><td class="mono">feedback_events</td><td>id, outfit_id, user_id, status, skip_reason, source (owner/visitor)</td><td>Source-isolated telemetry events.</td></tr>
+              <tr><td class="mono">system_events</td><td>id, user_id, event_type, detail, created_at</td><td>Tracks validator blocks, fallback triggers, and item swaps.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card prd-section" id="prd-8">
+        <h2>8. Timeline &amp; Milestones</h2>
+        <ul>
+          <li><strong>Phase 1 — Discovery:</strong> Ran 60-second student survey, defined personas, JTBD, and uninstall guardrails.</li>
+          <li><strong>Phase 2 — Core Engine &amp; Dogfooding:</strong> Built SQLite + Gemini RAG + Python validator and dogfooded on my real closet.</li>
+          <li><strong>Phase 3 — Web UI &amp; Cloud Deploy:</strong> Shipped responsive frontend, studio cards, live weather fallback, deployed on Render.</li>
+          <li><strong>Phase 4 — Hardening &amp; PM Polish (Current):</strong> Owner Mode, source-isolated metrics, rate limits, EXIF stripping, Swap-One-Item, Demo Closet, Case Study, and in-app PRD.</li>
+        </ul>
+      </div>
+
+      <div class="card prd-section" id="prd-9">
+        <h2>9. Success Metrics</h2>
+        <ul>
+          <li><strong>North Star — Outfit Acceptance Rate:</strong> Target &ge; 65% (Liked + Worn / Suggested, owner source).</li>
+          <li><strong>Wardrobe Utilisation:</strong> Target &ge; 60% unique items worn over 30 days.</li>
+          <li><strong>Guardrail Health:</strong> 0% hallucinated IDs, 0% avoided-attribute leakage, &le; 10% "not my style" skips, &le; 15% 7-day repeat rate.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TAB 6: UNDER THE HOOD (METRICS TABLE + ARCHITECTURE) -->
+    <section class="tab-panel" id="tab-hood">
+      <div class="section-head">
+        <div>
+          <h1 class="page-title">Under the Hood</h1>
+          <p class="page-sub">Live evaluation metrics (with sample sizes and date windows) plus the retrieval, validation, and fallback architecture kept off the home screen.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <div class="view-toggle" role="group" aria-label="Metrics source">
             <button id="metrics-src-owner" class="active" onclick="setMetricsSource('owner')">Owner</button>
             <button id="metrics-src-visitor" onclick="setMetricsSource('visitor')">Visitor</button>
           </div>
-          <button class="btn" onclick="loadMetrics()">Refresh Metrics</button>
+          <button class="btn" onclick="loadMetrics()">Refresh</button>
         </div>
       </div>
 
-      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="card">
+        <label class="field-label">Product &amp; Reliability Metrics</label>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Value</th>
+                <th>n</th>
+                <th>Period</th>
+                <th>Definition</th>
+              </tr>
+            </thead>
+            <tbody id="metricsTableBody">
+              <tr><td colspan="5" style="color:var(--ink-tertiary);">Loading metrics…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">
+          <strong>Data note:</strong> Live product telemetry is mostly from my own daily dogfooding (<strong>n = 1 user</strong>), paired with directional discovery from the informal student form (<strong>n = 8</strong>; 6 exported responses tabulated in the Case Study). Visitor clicks are isolated under <code>source='visitor'</code>.
+        </p>
+      </div>
 
-      <div class="sys-grid">
+      <div class="sys-grid" style="margin-top:16px;">
         <div class="card">
           <label class="field-label">Skip Reasons Breakdown</label>
-          <p style="font-size:13px;color:var(--ink-secondary);">Structured user rejection feedback used to diagnose style vs. context mismatches.</p>
+          <p style="font-size:13px;color:var(--ink-secondary);">Structured rejection reasons used to separate style mismatches from weather or occasion misses.</p>
           <div id="skipBars" style="margin-top:16px;"></div>
         </div>
 
         <div class="card">
-          <label class="field-label">Product &amp; Engineering Notes</label>
+          <label class="field-label">Reliability &amp; Privacy Guardrails</label>
           <div class="notes-list" style="grid-template-columns:1fr;margin-top:10px;">
             <div class="note-box">
               <h4>Deterministic Post-Validation</h4>
               <p>LLM JSON output is checked in Python before saving: rejects invented item IDs, duplicate pieces, missing footwear/upper/bottom, and avoided colors or styles.</p>
             </div>
             <div class="note-box">
-              <h4>Gradual Photo Onboarding</h4>
-              <p>Dogfooding showed photographing an entire closet at once creates friction. Items work text-first and upgrade smoothly with studio cutouts via <code style="font-family:var(--font-mono);font-size:11px;">rembg</code> + Gemini Vision.</p>
+              <h4>Model &amp; Weather Fallback Chain</h4>
+              <p>Wraps Gemini calls with automatic fallback across flash-lite variants, and pairs cached Open-Meteo Delhi weather with wttr.in + a 5-option manual picker.</p>
             </div>
             <div class="note-box">
-              <h4>Model Fallback Chain</h4>
-              <p>Wraps Gemini calls with automatic server-error fallback across flash-lite variants so latency spikes or 503 responses don't break live sessions.</p>
+              <h4>EXIF Stripping &amp; Owner Mode</h4>
+              <p>Every uploaded image has EXIF/GPS stripped via Pillow (<code>strip_exif.py</code>). All write routes require a signed HttpOnly <code>OWNER_PASSCODE</code> cookie; suggestions are rate-limited per IP/hour and globally/day.</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <label class="field-label">End-to-End Pipeline</label>
+      <div class="card" style="margin-top:16px;">
+        <label class="field-label">End-to-End Technical Pipeline (RAG + Validation)</label>
         <div class="pipeline-flow">
           <div class="pipe-step">
             <div class="pipe-num">01 / INGEST</div>
-            <div class="pipe-title">Studio &amp; Embed</div>
-            <div class="pipe-desc">Upload photo, strip background (<code style="font-family:var(--font-mono);font-size:11px;">rembg</code>), tag with Gemini Vision, store vector in SQLite.</div>
+            <div class="pipe-title">EXIF Strip &amp; Embed</div>
+            <div class="pipe-desc">Strip EXIF metadata, optionally cut out background (<code>rembg</code>), tag with Gemini Vision, store text vector in SQLite.</div>
           </div>
           <div class="pipe-step">
             <div class="pipe-num">02 / RETRIEVE</div>
             <div class="pipe-title">Category RAG</div>
-            <div class="pipe-desc">Cosine similarity selects top items per category + top 3 matching rules from <code style="font-family:var(--font-mono);font-size:11px;">style_rules.txt</code>.</div>
+            <div class="pipe-desc">Cosine similarity selects top garments per category + top 3 matching rules from <code>style_rules.txt</code>.</div>
           </div>
           <div class="pipe-step">
             <div class="pipe-num">03 / GENERATE</div>
             <div class="pipe-title">Structured JSON</div>
-            <div class="pipe-desc">Gemini receives context, live weather, likes/avoids, and recent wears to propose 3 distinct outfits.</div>
+            <div class="pipe-desc">Gemini receives context, live weather, likes/avoids, and recent wears to propose 3 distinct outfits with rationale.</div>
           </div>
           <div class="pipe-step">
             <div class="pipe-num">04 / VALIDATE</div>
@@ -1298,9 +1766,9 @@
             <div class="pipe-desc">Python drops invalid or rule-violating looks, saves valid outfits, and composes a Pillow studio card.</div>
           </div>
           <div class="pipe-step">
-            <div class="pipe-num">05 / LEARN</div>
-            <div class="pipe-title">Feedback Loop</div>
-            <div class="pipe-desc">Worn, Liked, and Skipped events update repeat suppression, prompt memory, and live KPI telemetry.</div>
+            <div class="pipe-num">05 / RECOVER &amp; LEARN</div>
+            <div class="pipe-title">Swap + Feedback</div>
+            <div class="pipe-desc">Users can swap 1 piece instantly or log Worn/Liked/Skipped events to update cooldowns and isolated metrics.</div>
           </div>
         </div>
       </div>
@@ -1309,7 +1777,7 @@
 
   <footer class="site-footer">
     <span>This is my own wardrobe, used for dogfooding. Visitor actions don't affect my metrics. Don't enter personal information; inputs are sent to Google's Gemini API.</span>
-    <span><a href="/docs" target="_blank" rel="noopener">OpenAPI Docs (/docs)</a></span>
+    <span><a href="#" onclick="switchTab('hood'); return false;">Under the Hood</a> &middot; <a href="/docs" target="_blank" rel="noopener">API Docs</a></span>
   </footer>
 
   <!-- ADD GARMENT MODAL -->
@@ -1405,21 +1873,29 @@
 
   <div class="toast" id="toast"></div>
 
+  
+
   <script>
+    const CATEGORIES = ["all", "top", "bottom", "dress", "outerwear", "footwear", "accessory", "ethnic"];
+    const SKIP_REASONS = ["not my style", "wrong for occasion", "wrong for weather", "other"];
+
     const state = {
       items: [],
-      category: "all",
       preferences: [],
       outfits: [],
+      category: "all",
+      uploadId: null,
       lastMeta: null,
       feedbackState: {},
+      swappedHistory: {},
       loaderTimer: null,
       isOwner: false,
       metricsSource: "owner",
+      ownerUserId: 1,
+      demoUserId: 2,
+      activeCloset: "owner",
+      activeUserId: 1,
     };
-
-    const CATEGORIES = ["all", "top", "bottom", "outerwear", "ethnic", "dress", "footwear", "accessory"];
-    const SKIP_REASONS = ["not my style", "wrong for occasion", "wrong for weather", "other"];
 
     function esc(str) {
       return String(str ?? "")
@@ -1431,31 +1907,69 @@
     }
 
     function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove("show"), 3200);
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
     async function apiFetch(url, options = {}) {
       const res = await fetch(url, options);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.detail || `Request failed (${res.status})`);
+        throw new Error(data.detail || data.message || `Request failed (${res.status})`);
       }
       return data;
     }
 
     function switchTab(tabName) {
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById(`tab-${tabName}`).classList.add("active");
-      document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add("active");
-
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
       if (tabName === "wardrobe") loadItems();
       if (tabName === "preferences") loadPreferences();
-      if (tabName === "metrics") loadMetrics();
+      if (tabName === "hood") loadMetrics();
+    }
+
+    /* CLOSETS */
+    async function initClosets() {
+      try {
+        const data = await apiFetch("/closets");
+        state.ownerUserId = data.owner_user_id || 1;
+        state.demoUserId = data.demo_user_id || 2;
+        state.activeUserId = state.activeCloset === "demo" ? state.demoUserId : state.ownerUserId;
+      } catch {
+        state.ownerUserId = 1;
+        state.demoUserId = 2;
+      }
+    }
+
+    function switchCloset(mode) {
+      state.activeCloset = mode;
+      state.activeUserId = mode === "demo" ? state.demoUserId : state.ownerUserId;
+      state.outfits = [];
+      state.swappedHistory = {};
+
+      const isDemo = mode === "demo";
+      ["closet-btn-owner", "w-closet-owner"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("active", !isDemo);
+      });
+      ["closet-btn-demo", "w-closet-demo"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("active", isDemo);
+      });
+
+      const badge = document.getElementById("closetBadge");
+      const note = document.getElementById("closetNote");
+      if (badge) badge.textContent = isDemo ? "Sample Capsule · 13 Pieces" : (state.isOwner ? "My Closet · Owner Unlocked" : "Dogfooding · Read-Only");
+      if (note) note.textContent = isDemo
+        ? "Using the seeded demo wardrobe—generate outfits and swap pieces freely."
+        : "Using my real dogfooding closet (read-only for visitors). Visitor actions never affect my metrics.";
+
+      loadItems();
+      loadPreferences();
+      showToast(isDemo ? "Switched to Seeded Demo Closet" : "Switched to My Closet");
     }
 
     /* OWNER MODE */
@@ -1463,6 +1977,10 @@
       state.isOwner = Boolean(isOwner);
       document.body.classList.toggle("is-owner", state.isOwner);
       document.getElementById("ownerBar").style.display = state.isOwner ? "none" : "flex";
+      const badge = document.getElementById("closetBadge");
+      if (badge && state.activeCloset === "owner") {
+        badge.textContent = state.isOwner ? "My Closet · Owner Unlocked" : "Dogfooding · Read-Only";
+      }
     }
 
     async function initOwnerStatus() {
@@ -1531,10 +2049,10 @@
 
     function startLoader() {
       const steps = [
-        "Retrieving relevant garments & style rules via cosine similarity…",
-        "Prompting Gemini with closet inventory, preferences & weather…",
-        "Running deterministic Python validation on outfit combinations…",
-        "Composing downloadable Pillow studio outfit cards…",
+        "Checking your closet for weather-appropriate pieces…",
+        "Matching your occasion, likes, and hard avoids…",
+        "Filtering out recently worn items and incomplete looks…",
+        "Building three ready-to-wear outfit cards…",
       ];
       let idx = 0;
       const el = document.getElementById("loaderStepText");
@@ -1567,7 +2085,7 @@
         const data = await apiFetch("/outfits/suggest", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ occasion, weather }),
+          body: JSON.stringify({ occasion, weather, user_id: state.activeUserId }),
         });
 
         if (data.needs_weather) {
@@ -1581,7 +2099,12 @@
         }
 
         state.outfits = data.outfits || [];
-        state.lastMeta = { occasion: data.occasion, weather: data.weather };
+        state.swappedHistory = {};
+        state.lastMeta = {
+          occasion: data.occasion,
+          weather: data.weather,
+          closetLabel: state.activeCloset === "demo" ? "Demo Closet" : "My Closet",
+        };
         renderOutfits();
       } catch (err) {
         showToast(err.message);
@@ -1589,6 +2112,46 @@
         stopLoader();
         btn.disabled = false;
         btn.textContent = "Suggest Outfits";
+      }
+    }
+
+    async function handleSwapItem(outfitId, itemId, btnEl) {
+      const outfit = state.outfits.find(o => o.outfit_id === outfitId);
+      if (!outfit) return;
+
+      const histKey = `${outfitId}-${itemId}`;
+      const tried = state.swappedHistory[outfitId] || [];
+      const currentIds = outfit.items.map(i => i.id);
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "…";
+      }
+
+      try {
+        const data = await apiFetch(`/outfits/${outfitId}/swap`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            item_id: itemId,
+            current_item_ids: currentIds,
+            exclude_ids: tried,
+            user_id: state.activeUserId,
+          }),
+        });
+
+        const oldItem = outfit.items.find(i => i.id === itemId);
+        const newItem = { ...data.new_item, _swapped: true };
+        outfit.items = outfit.items.map(i => i.id === itemId ? newItem : i);
+        state.swappedHistory[outfitId] = [...tried, itemId, newItem.id];
+        renderOutfits();
+        showToast(`Swapped ${oldItem ? oldItem.name : "item"} → ${newItem.name}`);
+      } catch (err) {
+        showToast(err.message);
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = "Swap";
+        }
       }
     }
 
@@ -1633,14 +2196,14 @@
     function renderOutfits() {
       const container = document.getElementById("resultsContainer");
       if (!state.outfits.length) {
-        container.innerHTML = `<div class="empty-state"><h3>No valid outfits returned</h3><p>Try adding more garments or adjusting your preferences.</p></div>`;
+        container.innerHTML = `<div class="empty-state"><h3>No valid outfits returned</h3><p>Try a different occasion or switch to the Seeded Demo Closet.</p></div>`;
         return;
       }
 
       const metaBar = `
         <div class="results-meta">
-          <span>OCCASION: ${esc(state.lastMeta.occasion)}</span>
-          <span>WEATHER: ${esc(state.lastMeta.weather)} &middot; ${state.outfits.length} VALIDATED LOOKS</span>
+          <span>OCCASION: ${esc(state.lastMeta.occasion)} &middot; ${esc(state.lastMeta.closetLabel)}</span>
+          <span>WEATHER: ${esc(state.lastMeta.weather)} &middot; ${state.outfits.length} COMPLETE LOOKS</span>
         </div>
       `;
 
@@ -1648,16 +2211,19 @@
         const fb = state.feedbackState[o.outfit_id];
         const itemsHtml = o.items.map(item => `
           <div class="mini-item">
-            <div class="mini-thumb">
-              ${item.image_url
-                ? `<img src="${esc(item.image_url)}" alt="${esc(item.name)}" loading="lazy" />`
-                : `<span class="mini-thumb-placeholder">${esc(item.category)}</span>`}
+            <div class="mini-item-main">
+              <div class="mini-thumb">
+                ${item.image_url
+                  ? `<img src="${esc(item.image_url)}" alt="${esc(item.name)}" loading="lazy" />`
+                  : `<span class="mini-thumb-placeholder">${esc(item.category)}</span>`}
+              </div>
+              <div>
+                <div class="mini-item-cat">${esc(item.category)}${item._swapped ? `<span class="swapped-tag">Swapped</span>` : ""}</div>
+                <div class="mini-item-name">${esc(item.name)}</div>
+                <div class="mini-item-meta">${esc(item.color)} &middot; ${esc(item.formality)} &middot; ${esc(item.season)}</div>
+              </div>
             </div>
-            <div>
-              <div class="mini-item-cat">${esc(item.category)}</div>
-              <div class="mini-item-name">${esc(item.name)}</div>
-              <div class="mini-item-meta">${esc(item.color)} &middot; ${esc(item.formality)} &middot; ${esc(item.season)}</div>
-            </div>
+            <button type="button" class="swap-btn" title="Swap this ${esc(item.category)} for another piece in this closet" onclick="handleSwapItem(${o.outfit_id}, ${item.id}, this)">Swap</button>
           </div>
         `).join("");
 
@@ -1697,11 +2263,17 @@
                 <button id="btn-card-${o.outfit_id}" onclick="toggleOutfitView(${o.outfit_id}, 'card')">Card</button>
               </div>
             </div>
-            <p class="outfit-reason">${esc(o.reason)}</p>
+            <div class="why-box">
+              <span class="why-label">Why this outfit</span>
+              ${esc(o.reason)}
+            </div>
             <div class="outfit-body">
-              <div class="outfit-items-list" id="items-view-${o.outfit_id}">${itemsHtml}</div>
+              <div class="outfit-items-list" id="items-view-${o.outfit_id}">
+                <div class="swap-hint">One piece feel off? Click <strong>Swap</strong> on any item to replace just that piece.</div>
+                ${itemsHtml}
+              </div>
               <div class="studio-card-view" id="card-view-${o.outfit_id}">
-                <img class="studio-card-img" src="${esc(o.card_url)}" alt="${esc(o.title)} studio card" onclick="openLightbox('${esc(o.card_url)}')" />
+                <img class="studio-card-img" src="${esc(o.card_url)}" alt="${esc(o.title)} outfit card" onclick="openLightbox('${esc(o.card_url)}')" />
                 <div class="studio-card-actions">
                   <span>Click card to zoom</span>
                   <a href="${esc(o.card_url)}" download="outfit_${o.outfit_id}.jpg">Download JPEG</a>
@@ -1719,7 +2291,7 @@
     /* WARDROBE */
     async function loadItems() {
       try {
-        state.items = await apiFetch("/items");
+        state.items = await apiFetch(`/items?user_id=${state.activeUserId}`);
         renderWardrobe();
       } catch (err) {
         showToast(err.message);
@@ -1747,7 +2319,7 @@
 
       const grid = document.getElementById("wardrobeGrid");
       if (!filtered.length) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>No items in this category</h3><p>Add a garment manually or upload a photo to generate a studio cutout.</p></div>`;
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>No items in this category</h3><p>Add a garment by text or upload a photo to build out this category.</p></div>`;
         return;
       }
 
@@ -1763,41 +2335,27 @@
             <button class="garment-del owner-only" title="Delete garment" aria-label="Delete ${esc(item.name)}" onclick="handleDeleteItem(${item.id})">&times;</button>
           </div>
           <div class="garment-info">
-            <div class="garment-top-row">
+            <div class="garment-top">
               <span class="garment-cat">${esc(item.category)}</span>
-              <span class="garment-cat">#${item.id}</span>
+              <span class="garment-id">#${item.id}</span>
             </div>
             <div class="garment-name">${esc(item.name)}</div>
-            <div class="tag-row">
-              <span class="meta-tag">${esc(item.color)}</span>
-              <span class="meta-tag">${esc(item.formality)}</span>
-              <span class="meta-tag">${esc(item.season)}</span>
+            <div class="garment-tags">
+              <span class="tag">${esc(item.color)}</span>
+              <span class="tag">${esc(item.formality)}</span>
+              <span class="tag">${esc(item.season)}</span>
             </div>
           </div>
         </article>
       `).join("");
     }
 
-    async function handleDeleteItem(itemId) {
-      if (!confirm("Remove this garment from the wardrobe?")) return;
-      try {
-        await apiFetch(`/items/${itemId}`, { method: "DELETE" });
-        showToast("Garment removed");
-        loadItems();
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    /* ADD GARMENT MODAL */
+    /* ADD / DELETE GARMENT */
     function openAddModal() {
+      state.uploadId = null;
       document.getElementById("addItemForm").reset();
-      document.getElementById("uploadIdField").value = "";
-      document.getElementById("uploadPreviewBox").innerHTML =
-        `<span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-tertiary);text-align:center;padding:12px;">Studio preview appears here</span>`;
-      document.getElementById("dropzoneText").innerHTML =
-        `<div style="font-weight:500;margin-bottom:4px;">Upload a garment photo (Optional)</div>
-         <div style="font-size:12px;color:var(--ink-secondary);">Removes background into a studio cutout and auto-fills tags with Gemini Vision</div>`;
+      document.getElementById("photoPreview").classList.remove("show");
+      document.getElementById("dropzoneText").innerHTML = `<strong>Click or drop a garment photo</strong><div style="font-size:12px;margin-top:4px;color:var(--ink-tertiary);">Optional — strips EXIF metadata and auto-fills tags</div>`;
       document.getElementById("addModal").classList.add("show");
     }
 
@@ -1808,32 +2366,29 @@
     async function handlePhotoUpload(file) {
       if (!file) return;
       const dzText = document.getElementById("dropzoneText");
-      const previewBox = document.getElementById("uploadPreviewBox");
-      dzText.innerHTML = `<div style="font-weight:500;">Processing ${esc(file.name)}…</div><div style="font-size:12px;color:var(--ink-secondary);">Running rembg studio cutout &amp; Gemini Vision tagging</div>`;
-      previewBox.innerHTML = `<div class="spinner" style="margin:0;"></div>`;
+      dzText.innerHTML = `<div style="font-weight:500;">Processing ${esc(file.name)}…</div><div style="font-size:12px;color:var(--ink-tertiary);margin-top:4px;">Stripping EXIF &amp; auto-tagging garment…</div>`;
 
-      const formData = new FormData();
-      formData.append("file", file);
+      const form = new FormData();
+      form.append("file", file);
 
       try {
-        const data = await apiFetch("/items/photo", { method: "POST", body: formData });
-        document.getElementById("uploadIdField").value = data.upload_id;
-        previewBox.innerHTML = `<img src="${esc(data.preview_url)}" alt="Studio cutout preview" />`;
-        dzText.innerHTML = `<div style="font-weight:500;color:var(--positive);">Studio cutout &amp; AI tags ready</div><div style="font-size:12px;color:var(--ink-secondary);">Review the fields below and click Save</div>`;
+        const data = await apiFetch("/items/photo", { method: "POST", body: form });
+        state.uploadId = data.upload_id;
+        const img = document.getElementById("photoPreview");
+        img.src = data.preview_url;
+        img.classList.add("show");
+        dzText.innerHTML = `<div style="font-size:12px;color:var(--positive);">Photo ready — review auto-filled tags below</div>`;
 
         const t = data.suggested_tags || {};
         if (t.name) document.getElementById("itemName").value = t.name;
         if (t.category) document.getElementById("itemCategory").value = t.category;
         if (t.color) document.getElementById("itemColor").value = t.color;
-        if (t.pattern) {
-          const sel = document.getElementById("itemPattern");
-          if ([...sel.options].some(o => o.value === t.pattern)) sel.value = t.pattern;
-        }
+        if (t.pattern) document.getElementById("itemPattern").value = t.pattern;
         if (t.formality) document.getElementById("itemFormality").value = t.formality;
         if (t.season) document.getElementById("itemSeason").value = t.season;
       } catch (err) {
-        previewBox.innerHTML = `<span style="font-size:12px;color:var(--negative);text-align:center;padding:12px;">Upload failed</span>`;
-        dzText.innerHTML = `<div style="font-weight:500;color:var(--negative);">${esc(err.message)}</div><div style="font-size:12px;color:var(--ink-secondary);">Click to try another photo</div>`;
+        dzText.innerHTML = `<div style="color:var(--negative);">${esc(err.message)}</div>`;
+        showToast(err.message);
       }
     }
 
@@ -1841,39 +2396,48 @@
       e.preventDefault();
       const btn = document.getElementById("saveItemBtn");
       btn.disabled = true;
-      btn.textContent = "Indexing…";
-
-      const payload = {
-        name: document.getElementById("itemName").value.trim(),
-        category: document.getElementById("itemCategory").value,
-        color: document.getElementById("itemColor").value.trim(),
-        pattern: document.getElementById("itemPattern").value,
-        formality: document.getElementById("itemFormality").value,
-        season: document.getElementById("itemSeason").value,
-        upload_id: document.getElementById("uploadIdField").value || null,
-      };
+      btn.textContent = "Saving…";
 
       try {
-        await apiFetch("/items", {
+        await apiFetch(`/items?user_id=${state.activeUserId}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({
+            name: document.getElementById("itemName").value.trim(),
+            category: document.getElementById("itemCategory").value,
+            color: document.getElementById("itemColor").value.trim(),
+            pattern: document.getElementById("itemPattern").value,
+            formality: document.getElementById("itemFormality").value,
+            season: document.getElementById("itemSeason").value,
+            upload_id: state.uploadId,
+          }),
         });
         closeAddModal();
-        showToast("Garment saved and embedded into RAG index");
-        loadItems();
+        await loadItems();
+        showToast("Garment added to closet");
       } catch (err) {
         showToast(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Save & Index Garment";
+        btn.textContent = "Save Garment";
+      }
+    }
+
+    async function handleDeleteItem(itemId) {
+      if (!confirm(`Delete garment #${itemId} from the wardrobe?`)) return;
+      try {
+        await apiFetch(`/items/${itemId}?user_id=${state.activeUserId}`, { method: "DELETE" });
+        await loadItems();
+        showToast(`Deleted garment #${itemId}`);
+      } catch (err) {
+        showToast(err.message);
       }
     }
 
     /* PREFERENCES */
     async function loadPreferences() {
       try {
-        state.preferences = await apiFetch("/preferences");
+        state.preferences = await apiFetch(`/preferences?user_id=${state.activeUserId}`);
         renderPreferences();
       } catch (err) {
         showToast(err.message);
@@ -1884,21 +2448,21 @@
       const likes = state.preferences.filter(p => p.pref_type === "like");
       const avoids = state.preferences.filter(p => p.pref_type === "avoid");
 
-      document.getElementById("likesList").innerHTML = likes.length
-        ? likes.map(p => `<span class="pref-pill like"><span class="attr">${esc(p.attribute)}</span> ${esc(p.value)}</span>`).join("")
-        : `<span style="font-size:13px;color:var(--ink-tertiary);">No likes added yet.</span>`;
+      const pillHtml = (list, cls) => list.length
+        ? list.map(p => `<span class="pref-pill ${cls}"><strong>${esc(p.attribute)}:</strong> ${esc(p.value)}</span>`).join("")
+        : `<span style="font-size:13px;color:var(--ink-tertiary);">None added yet.</span>`;
 
-      document.getElementById("avoidsList").innerHTML = avoids.length
-        ? avoids.map(p => `<span class="pref-pill avoid"><span class="attr">${esc(p.attribute)}</span> ${esc(p.value)}</span>`).join("")
-        : `<span style="font-size:13px;color:var(--ink-tertiary);">No avoids added yet.</span>`;
+      document.getElementById("likesList").innerHTML = pillHtml(likes, "like");
+      document.getElementById("avoidsList").innerHTML = pillHtml(avoids, "avoid");
     }
 
     async function handleAddPreference(e) {
       e.preventDefault();
       const val = document.getElementById("prefVal").value.trim();
       if (!val) return;
+
       try {
-        state.preferences = await apiFetch("/preferences", {
+        state.preferences = await apiFetch(`/preferences?user_id=${state.activeUserId}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1915,7 +2479,7 @@
       }
     }
 
-    /* METRICS */
+    /* UNDER THE HOOD — METRICS TABLE */
     function fmtPct(v) {
       return v === null || v === undefined ? "—" : `${Math.round(v * 100)}%`;
     }
@@ -1929,29 +2493,78 @@
 
     async function loadMetrics() {
       try {
-        const m = await apiFetch(`/metrics?source=${encodeURIComponent(state.metricsSource)}`);
-        const kpis = [
-          { label: "Outfits Suggested", val: m.outfits_suggested ?? 0, sub: "Total validated runs" },
-          { label: "Acceptance Rate", val: fmtPct(m.acceptance_rate), sub: "Liked or worn / suggested" },
-          { label: "Wardrobe Utilisation", val: fmtPct(m.wardrobe_utilisation), sub: "Unique worn / total items" },
-          { label: "Style Mismatch", val: fmtPct(m.disliked_style_rate), sub: "'Not my style' skips" },
-          { label: "7-Day Repeat Rate", val: fmtPct(m.repeat_rate), sub: "Reused items within 7d" },
+        const m = await apiFetch(`/metrics?user_id=${state.ownerUserId}&source=${encodeURIComponent(state.metricsSource)}`);
+        const reasons = m.skip_reasons || {};
+        const entries = Object.entries(reasons).sort((a, b) => b[1] - a[1]);
+        const topSkipText = entries.length
+          ? `${entries[0][0]} (${entries[0][1]})`
+          : "None logged";
+
+        const rows = [
+          {
+            name: "Acceptance Rate",
+            val: fmtPct(m.acceptance_rate),
+            n: `n = ${m.outfits_suggested ?? 0} outfits`,
+            period: m.period || "—",
+            desc: "Liked or worn outfits divided by total suggested looks.",
+          },
+          {
+            name: "Validator Blocks",
+            val: String(m.validator_blocks ?? 0),
+            n: "Tracked since v1.1",
+            period: m.system_period || "—",
+            desc: "Candidate outfits dropped by Python guardrails (invalid IDs, missing footwear, or hard avoids).",
+          },
+          {
+            name: "Fallback Triggers",
+            val: String(m.fallback_triggers ?? 0),
+            n: "Tracked since v1.1",
+            period: m.system_period || "—",
+            desc: "Manual weather prompts or model fallback activations when upstream APIs fail.",
+          },
+          {
+            name: "Top Skip Reasons",
+            val: topSkipText,
+            n: `n = ${m.total_skips ?? 0} skips`,
+            period: m.period || "—",
+            desc: "Most common structured reason why a suggested outfit was rejected.",
+          },
+          {
+            name: "Repeat Use (7-Day Repeat)",
+            val: fmtPct(m.repeat_rate),
+            n: `n = ${m.worn_outfits ?? 0} worn`,
+            period: m.period || "—",
+            desc: "Share of worn outfits reusing an item worn within the prior 7 days.",
+          },
+          {
+            name: "Wardrobe Utilisation",
+            val: fmtPct(m.wardrobe_utilisation),
+            n: `n = ${m.total_items ?? 0} items`,
+            period: m.period || "—",
+            desc: "Share of closet items logged as worn at least once.",
+          },
+          {
+            name: "1-Click Item Swaps",
+            val: String(m.swap_actions ?? 0),
+            n: "Tracked since v1.1",
+            period: m.system_period || "—",
+            desc: "Times a user swapped a single piece instead of rejecting the whole outfit.",
+          },
         ];
 
-        document.getElementById("kpiGrid").innerHTML = kpis.map(k => `
-          <div class="kpi-card">
-            <div class="kpi-label">${k.label}</div>
-            <div class="kpi-value">${k.val}</div>
-            <div class="kpi-sub">${k.sub}</div>
-          </div>
+        document.getElementById("metricsTableBody").innerHTML = rows.map(r => `
+          <tr>
+            <td><strong>${esc(r.name)}</strong></td>
+            <td class="mono">${esc(r.val)}</td>
+            <td class="mono">${esc(r.n)}</td>
+            <td class="mono">${esc(r.period)}</td>
+            <td>${esc(r.desc)}</td>
+          </tr>
         `).join("");
 
-        const reasons = m.skip_reasons || {};
-        const entries = Object.entries(reasons);
         const totalSkips = entries.reduce((sum, [, n]) => sum + n, 0);
-
         document.getElementById("skipBars").innerHTML = entries.length
-          ? entries.sort((a, b) => b[1] - a[1]).map(([reason, count]) => {
+          ? entries.map(([reason, count]) => {
               const pct = totalSkips ? Math.round((count / totalSkips) * 100) : 0;
               return `
                 <div class="bar-row">
@@ -1963,7 +2576,7 @@
                 </div>
               `;
             }).join("")
-          : `<p style="font-size:13px;color:var(--ink-tertiary);">No skipped outfits recorded yet. Log a skip on the Stylist tab to populate this breakdown.</p>`;
+          : `<p style="font-size:13px;color:var(--ink-tertiary);">No skipped outfits recorded yet for this source.</p>`;
       } catch (err) {
         showToast(err.message);
       }
@@ -1995,9 +2608,12 @@
     });
 
     /* INIT */
-    initHeader();
-    initOwnerStatus();
-    loadItems();
+    (async () => {
+      initHeader();
+      await initClosets();
+      await initOwnerStatus();
+      loadItems();
+    })();
   </script>
 </body>
 </html>

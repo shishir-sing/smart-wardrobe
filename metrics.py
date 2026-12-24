@@ -1,6 +1,16 @@
 from database import get_connection
 
 
+def _format_period(min_ts, max_ts):
+    if not min_ts and not max_ts:
+        return "No events yet"
+    s = str(min_ts)[:10] if min_ts else ""
+    e = str(max_ts)[:10] if max_ts else ""
+    if s and e and s != e:
+        return f"{s} to {e}"
+    return s or e or "Current session"
+
+
 def compute_metrics(user_id, source="owner"):
     conn = get_connection()
 
@@ -11,6 +21,24 @@ def compute_metrics(user_id, source="owner"):
         return round(part / whole, 3) if whole else None
 
     total_items = one("SELECT COUNT(*) FROM items WHERE user_id = ?")
+
+    validator_blocks = one(
+        "SELECT COUNT(*) FROM system_events WHERE user_id = ? AND event_type = 'validator_block'",
+        (user_id,),
+    )
+    fallback_triggers = one(
+        "SELECT COUNT(*) FROM system_events WHERE user_id = ? AND event_type = 'fallback_trigger'",
+        (user_id,),
+    )
+    swap_actions = one(
+        "SELECT COUNT(*) FROM system_events WHERE user_id = ? AND event_type = 'swap_item'",
+        (user_id,),
+    )
+    sys_range = conn.execute(
+        "SELECT MIN(created_at), MAX(created_at) FROM system_events WHERE user_id = ?",
+        (user_id,),
+    ).fetchone()
+    sys_period = _format_period(sys_range[0], sys_range[1])
 
     if source == "visitor":
         total_events = one(
@@ -34,6 +62,10 @@ def compute_metrics(user_id, source="owner"):
             """,
             (user_id,),
         )
+        total_skips = one(
+            "SELECT COUNT(*) FROM feedback_events WHERE user_id = ? AND source = 'visitor' AND status = 'skipped'",
+            (user_id,),
+        )
         skip_reasons = {
             row["skip_reason"]: row["n"]
             for row in conn.execute(
@@ -46,14 +78,28 @@ def compute_metrics(user_id, source="owner"):
                 (user_id,),
             )
         }
+        v_range = conn.execute(
+            "SELECT MIN(created_at), MAX(created_at) FROM feedback_events WHERE user_id = ? AND source = 'visitor'",
+            (user_id,),
+        ).fetchone()
+        period = _format_period(v_range[0], v_range[1])
         conn.close()
         return {
             "source": "visitor",
+            "period": period,
+            "system_period": sys_period,
+            "total_items": total_items,
             "outfits_suggested": total_events,
+            "accepted_count": accepted,
+            "worn_outfits": 0,
+            "total_skips": total_skips,
             "acceptance_rate": rate(accepted, total_events),
             "disliked_style_rate": rate(style_skips, total_events),
             "wardrobe_utilisation": rate(worn_items, total_items),
             "repeat_rate": None,
+            "validator_blocks": validator_blocks,
+            "fallback_triggers": fallback_triggers,
+            "swap_actions": swap_actions,
             "skip_reasons": skip_reasons,
         }
 
@@ -67,6 +113,9 @@ def compute_metrics(user_id, source="owner"):
     )
     style_skips = one(
         "SELECT COUNT(DISTINCT outfit_id) FROM feedback_events WHERE user_id = ? AND source = 'owner' AND skip_reason = 'not my style'"
+    )
+    total_skips = one(
+        "SELECT COUNT(*) FROM feedback_events WHERE user_id = ? AND source = 'owner' AND status = 'skipped'"
     )
     worn_items = one("""
         SELECT COUNT(DISTINCT oi.item_id)
@@ -97,15 +146,29 @@ def compute_metrics(user_id, source="owner"):
             (user_id,),
         )
     }
+    o_range = conn.execute(
+        "SELECT MIN(created_at), MAX(created_at) FROM outfits WHERE user_id = ?",
+        (user_id,),
+    ).fetchone()
+    period = _format_period(o_range[0], o_range[1])
     conn.close()
 
     return {
         "source": "owner",
+        "period": period,
+        "system_period": sys_period,
+        "total_items": total_items,
         "outfits_suggested": suggested,
+        "accepted_count": accepted,
+        "worn_outfits": worn_outfits,
+        "total_skips": total_skips,
         "acceptance_rate": rate(accepted, suggested),
         "disliked_style_rate": rate(style_skips, suggested),
         "wardrobe_utilisation": rate(worn_items, total_items),
         "repeat_rate": rate(repeat_outfits, worn_outfits),
+        "validator_blocks": validator_blocks,
+        "fallback_triggers": fallback_triggers,
+        "swap_actions": swap_actions,
         "skip_reasons": skip_reasons,
     }
 
